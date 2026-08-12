@@ -1,0 +1,436 @@
+/* Cyberpunk Pong 3D - UI Stylesheet */
+/* Holographic interface design with neon aesthetics */
+
+/* Import cyberpunk fonts */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@300;400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+
+/* CSS Custom Properties - Color Palette */
+:root {
+  /* Primary neon colors */
+  --neon-cyan: #00FFFF;
+  --neon-magenta: #FF00FF;
+  --electric-blue: #0099FF;
+  --acid-yellow: #FFFF00;
+  --laser-red: #FF0040;
+  
+  /* Secondary colors */
+  --deep-black: #000008;
+  --dark-grid: #001122;
+  --cyber-purple: #6600CC;
+  --holo-green: #00FF88;
+  --warning-orange: #FF6600;
+  
+  /* Transparency levels */
+  --glow-intensity: 0.8;
+  --trail-alpha: 0.7;
+  --ui-alpha: 0.85;
+  --grid-alpha: 0.3;
+  
+  /* Animation durations */
+  --fast-transition: 0.2s;
+  --medium-transition: 0.4s;
+  --slow-transition: 0.8s;
+}
+
+/* Base styling */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Orbitron', 'Courier New', monospace;
+  background: var(--deep-black);
+  color: var(--neon-cyan);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Game container */
+.game-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(ellipse at center, #001133 0%, var(--deep-black) 70%);
+}
+
+/* Holographic UI Base Class */
+.holo-ui {
+  position: absolute;
+  background: rgba(0, 255, 255, 0.05);
+  border: 1px solid var(--neon-cyan);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 
+    0 0 20px rgba(0, 255, 255, 0.3),
+    inset 0 0 20px rgba(0, 255, 255, 0.1);
+  transition: all var(--medium-transition) ease;
+}
+
+.holo-ui::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, var(--neon-cyan), var(--neon-magenta), var(--neon-cyan));
+  border-radius: 10px;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity var(--fast-transition) ease;
+}
+
+.holo-ui:hover::before {
+  opacity: 0.4;
+}
+
+/* Score Display */
+.score-container {
+  top: 30px;
+  left: 30px;
+  min-width: 250px;
+}
+
+.score-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 14px;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--neon-cyan);
+  text-align: center;
+  margin-bottom: 10px;
+  text-shadow: 0 0 10px currentColor;
+}
+
+.score-value {
+  font-family: 'Space Mono', monospace;
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 20px var(--neon-cyan);
+  font-variant-numeric: tabular-nums;
+  animation: score-pulse 2s ease-in-out infinite;
+}
+
+@keyframes score-pulse {
+  0%, 100% { 
+    text-shadow: 0 0 20px var(--neon-cyan);
+    transform: scale(1);
+  }
+  50% { 
+    text-shadow: 0 0 30px var(--neon-cyan), 0 0 40px var(--electric-blue);
+    transform: scale(1.02);
+  }
+}
+
+.score-details {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(0, 255, 255, 0.3);
+}
+
+.score-line {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+}
+
+.score-label {
+  color: var(--electric-blue);
+}
+
+.score-number {
+  color: var(--neon-cyan);
+  font-weight: 700;
+  text-shadow: 0 0 8px currentColor;
+}
+
+/* Combo Multiplier */
+.combo-multiplier {
+  color: var(--acid-yellow) !important;
+  font-size: 16px !important;
+  animation: combo-flash 0.5s ease;
+}
+
+@keyframes combo-flash {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); color: var(--warning-orange); }
+  100% { transform: scale(1); }
+}
+
+/* Power-up Indicator */
+.powerup-container {
+  top: 30px;
+  right: 30px;
+  width: 120px;
+  height: 120px;
+  text-align: center;
+  transition: all var(--fast-transition) ease;
+}
+
+.powerup-icon {
+  font-size: 48px;
+  margin: 10px 0;
+  animation: powerup-rotate 3s linear infinite;
+  filter: drop-shadow(0 0 20px currentColor);
+}
+
+@keyframes powerup-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.powerup-timer {
+  font-family: 'Space Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  margin-top: 10px;
+}
+
+.powerup-timer.critical {
+  color: var(--laser-red);
+  animation: timer-blink 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes timer-blink {
+  from { opacity: 1; text-shadow: 0 0 20px var(--laser-red); }
+  to { opacity: 0.4; text-shadow: 0 0 10px var(--laser-red); }
+}
+
+/* Difficulty Selector */
+.difficulty-selector {
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 20px;
+}
+
+.difficulty-button {
+  padding: 15px 25px;
+  background: rgba(0, 255, 255, 0.1);
+  border: 2px solid var(--neon-cyan);
+  border-radius: 8px;
+  color: var(--neon-cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all var(--fast-transition) ease;
+  backdrop-filter: blur(5px);
+}
+
+.difficulty-button:hover {
+  background: rgba(0, 255, 255, 0.2);
+  box-shadow: 0 0 25px rgba(0, 255, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.difficulty-button.active {
+  background: rgba(255, 0, 255, 0.2);
+  border-color: var(--neon-magenta);
+  color: var(--neon-magenta);
+  box-shadow: 0 0 30px rgba(255, 0, 255, 0.6);
+}
+
+.difficulty-button.script-kiddie {
+  border-color: var(--holo-green);
+  color: var(--holo-green);
+}
+
+.difficulty-button.netrunner {
+  border-color: var(--electric-blue);
+  color: var(--electric-blue);
+}
+
+.difficulty-button.cyber-god {
+  border-color: var(--laser-red);
+  color: var(--laser-red);
+}
+
+/* Game Status Messages */
+.status-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 40px currentColor;
+  opacity: 0;
+  transition: all var(--slow-transition) ease;
+}
+
+.status-message.visible {
+  opacity: 1;
+  animation: status-glow 2s ease-in-out infinite;
+}
+
+@keyframes status-glow {
+  0%, 100% { 
+    text-shadow: 0 0 40px var(--neon-cyan);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% { 
+    text-shadow: 0 0 60px var(--neon-cyan), 0 0 80px var(--electric-blue);
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+/* Victory/Defeat States */
+.status-message.victory {
+  color: var(--holo-green);
+  animation: victory-celebration 3s ease-in-out;
+}
+
+@keyframes victory-celebration {
+  0% { transform: translate(-50%, -50%) scale(0.5) rotate(-10deg); opacity: 0; }
+  20% { transform: translate(-50%, -50%) scale(1.2) rotate(5deg); opacity: 1; }
+  40% { transform: translate(-50%, -50%) scale(0.9) rotate(-2deg); }
+  60% { transform: translate(-50%, -50%) scale(1.1) rotate(1deg); }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+}
+
+.status-message.defeat {
+  color: var(--laser-red);
+  animation: defeat-shake 2s ease-in-out;
+}
+
+@keyframes defeat-shake {
+  0%, 100% { transform: translate(-50%, -50%); }
+  10%, 30%, 50%, 70%, 90% { transform: translate(-52%, -50%); }
+  20%, 40%, 60%, 80% { transform: translate(-48%, -50%); }
+}
+
+/* Trajectory Prediction Line */
+.trajectory-line {
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(90deg, 
+    rgba(0, 255, 255, 0.8) 0%, 
+    rgba(0, 255, 255, 0.4) 50%, 
+    transparent 100%);
+  height: 2px;
+  border-radius: 1px;
+  box-shadow: 0 0 8px var(--neon-cyan);
+  animation: trajectory-flow 1s linear infinite;
+}
+
+@keyframes trajectory-flow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 0%; }
+}
+
+/* Control Instructions */
+.controls-help {
+  bottom: 30px;
+  right: 30px;
+  max-width: 300px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.control-line {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0;
+  padding: 3px 0;
+}
+
+.control-key {
+  font-family: 'Space Mono', monospace;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+}
+
+/* Glitch Effect Classes */
+.glitch-effect {
+  animation: glitch 0.3s ease-in-out;
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); filter: hue-rotate(90deg); }
+  40% { transform: translate(-2px, -2px); filter: hue-rotate(180deg); }
+  60% { transform: translate(2px, 2px); filter: hue-rotate(270deg); }
+  80% { transform: translate(2px, -2px); filter: hue-rotate(360deg); }
+  100% { transform: translate(0); filter: hue-rotate(0deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .score-container {
+    top: 20px;
+    left: 20px;
+    min-width: 200px;
+  }
+  
+  .powerup-container {
+    top: 20px;
+    right: 20px;
+    width: 100px;
+    height: 100px;
+  }
+  
+  .powerup-icon {
+    font-size: 36px;
+  }
+  
+  .difficulty-selector {
+    bottom: 80px;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .difficulty-button {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+  
+  .status-message {
+    font-size: 36px;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  :root {
+    --neon-cyan: #FFFFFF;
+    --neon-magenta: #FFFFFF;
+    --electric-blue: #FFFFFF;
+  }
+  
+  .holo-ui {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #FFFFFF;
+  }
+}

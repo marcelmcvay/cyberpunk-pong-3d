@@ -1,0 +1,59 @@
+{
+  "name": "cyberpunk-pong-3d",
+  "version": "1.0.0",
+  "description": "A fully immersive 3D cyberpunk pong experience with spatial audio and AI opponents",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 server.py 8888",
+    "dev": "python3 server.py 8080",
+    "deploy": "./deploy.sh",
+    "test": "echo \"Game testing requires manual browser testing\"",
+    "lint": "echo \"No linting configured yet\"",
+    "build": "echo \"No build step required - pure WebGL/vanilla JS\""
+  },
+  "keywords": [
+    "cyberpunk",
+    "pong", 
+    "3d",
+    "webgl",
+    "game",
+    "spatial-audio",
+    "ai",
+    "javascript"
+  ],
+  "author": "Marcel",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcel/cyberpunk-pong-3d"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "browserslist": [
+    "Chrome >= 90",
+    "Firefox >= 88", 
+    "Safari >= 14",
+    "Edge >= 90"
+  ],
+  "features": {
+    "webgl": "required",
+    "webaudio": "required", 
+    "gamepad": "optional",
+    "webvr": "future"
+  },
+  "performance": {
+    "target_fps": 60,
+    "minimum_fps": 45,
+    "max_memory_mb": 512
+  },
+  "cyberpunk": {
+    "difficulty_levels": 3,
+    "power_ups": 8,
+    "visual_effects": "full",
+    "spatial_audio": true,
+    "adaptive_quality": true
+  }
+}

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Pong 3D</title>
+    <link rel="stylesheet" href="css/cyberpunk_ui.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Courier New', monospace;
+        }
+        
+        canvas {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #000 0%, #0a0a2e 50%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: #00ffff;
+            text-align: center;
+        }
+        
+        .loading-title {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px #00ffff;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        .loading-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(0, 255, 255, 0.2);
+            border: 2px solid #00ffff;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #ffff00);
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: loading-glow 1s ease-in-out infinite alternate;
+        }
+        
+        .loading-tips {
+            margin-top: 2rem;
+            max-width: 400px;
+            line-height: 1.6;
+            opacity: 0.8;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #00ffff; }
+            to { text-shadow: 0 0 30px #00ffff, 0 0 40px #ff00ff; }
+        }
+        
+        @keyframes loading-glow {
+            from { box-shadow: 0 0 10px #00ffff; }
+            to { box-shadow: 0 0 20px #ff00ff; }
+        }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-title">CYBERPUNK PONG 3D</div>
+        <div class="loading-bar">
+            <div id="loading-progress" class="loading-progress"></div>
+        </div>
+        <div class="loading-tips">
+            <div id="loading-tip">Loading neural networks...</div>
+        </div>
+    </div>
+
+    <!-- Game UI Overlay -->
+    <div id="game-ui" class="ui-overlay hidden">
+        <!-- Score Display -->
+        <div class="score-container">
+            <div class="score-section player-score">
+                <div class="score-label">PLAYER</div>
+                <div class="score-value">0</div>
+                <div class="combo-multiplier"></div>
+            </div>
+            <div class="score-section ai-score">
+                <div class="score-label">NEURAL AI</div>
+                <div class="score-value">0</div>
+            </div>
+        </div>
+
+        <!-- Power-up Indicator -->
+        <div class="powerup-container">
+            <div class="powerup-icon"></div>
+            <div class="powerup-timer">
+                <div class="powerup-progress"></div>
+            </div>
+            <div class="powerup-description"></div>
+        </div>
+
+        <!-- Status Messages -->
+        <div class="status-message"></div>
+
+        <!-- Game Controls Info -->
+        <div class="controls-overlay">
+            <div class="controls-section">
+                <div class="control-item">
+                    <span class="control-key">MOUSE</span>
+                    <span class="control-action">Move Paddle</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">WHEEL</span>
+                    <span class="control-action">Spin Control</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">CLICK</span>
+                    <span class="control-action">Power Shot</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">SPACE</span>
+                    <span class="control-action">Activate Power</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Difficulty Selector -->
+        <div class="difficulty-selector">
+            <div class="difficulty-title">SELECT NEURAL DIFFICULTY</div>
+            <div class="difficulty-options">
+                <button class="difficulty-btn" data-level="1">
+                    <div class="difficulty-name">SCRIPT KIDDIE</div>
+                    <div class="difficulty-desc">Learning algorithms</div>
+                </button>
+                <button class="difficulty-btn" data-level="2">
+                    <div class="difficulty-name">NETRUNNER</div>
+                    <div class="difficulty-desc">Adaptive AI patterns</div>
+                </button>
+                <button class="difficulty-btn" data-level="3">
+                    <div class="difficulty-name">CYBER-GOD</div>
+                    <div class="difficulty-desc">Perfect neural matrix</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Trajectory Prediction -->
+        <div class="trajectory-display">
+            <div class="prediction-line"></div>
+            <div class="distance-markers"></div>
+        </div>
+
+        <!-- Performance Monitor -->
+        <div class="performance-monitor">
+            <div class="fps-counter">FPS: <span id="fps-value">60</span></div>
+            <div class="quality-indicator">Quality: <span id="quality-level">HIGH</span></div>
+        </div>
+    </div>
+
+    <!-- Audio Controls -->
+    <div class="audio-controls">
+        <button id="audio-toggle" class="audio-btn">🔊</button>
+        <div class="volume-slider">
+            <input type="range" id="master-volume" min="0" max="100" value="70">
+        </div>
+    </div>
+
+    <!-- Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <!-- Audio System -->
+    <script src="js/cyberpunk_audio_engine.js"></script>
+    <script src="js/cyberpunk_ambient_audio.js"></script>
+    <script src="js/cyberpunk_audio_sync.js"></script>
+    <script src="js/cyberpunk_pong_audio.js"></script>
+    
+    <!-- Game Systems -->
+    <script src="js/cyberpunk_events.js"></script>
+    <script src="js/cyberpunk_pong_3d.js"></script>
+    <script src="js/cyberpunk_pong_systems.js"></script>
+    
+    <!-- Game Engine -->
+    <script src="js/cyberpunk_pong_engine.js"></script>
+
+    <script>
+        // Initialize loading screen
+        const loadingTips = [
+            'Loading neural networks...',
+            'Calibrating holographic displays...',
+            'Synchronizing quantum processors...',
+            'Establishing cyberpunk protocols...',
+            'Initializing 3D spatial matrices...',
+            'Loading particle systems...',
+            'Connecting to the grid...'
+        ];
+        
+        let tipIndex = 0;
+        const loadingTip = document.getElementById('loading-tip');
+        
+        setInterval(() => {
+            tipIndex = (tipIndex + 1) % loadingTips.length;
+            loadingTip.textContent = loadingTips[tipIndex];
+        }, 1000);
+    </script>
+</body>
+</html>
